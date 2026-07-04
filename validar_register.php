@@ -1,5 +1,5 @@
 <?php
-
+session_start();
 include("conexion.php");
 
 $nombre = trim($_POST['nombre']);
@@ -10,7 +10,15 @@ $direccion = trim($_POST['direccion']);
 $password = trim($_POST['password']);
 
 if(empty($nombre) || empty($correo) || empty($password) || empty($fecha_nacimiento) || empty($telefono) || empty($direccion)){
-    die("Todos los campos son obligatorios");
+    $_SESSION['error'] = "Todos los campos son obligatorios";
+    $_SESSION['nombre'] = $nombre;
+    $_SESSION['correo'] = $correo;
+    $_SESSION['fecha_nacimiento'] = $fecha_nacimiento;
+    $_SESSION['telefono'] = $telefono;
+    $_SESSION['direccion'] = $direccion;
+
+    header("Location: register.php");
+    exit();
 }
 if(strlen($nombre) < 3){
     die("El nombre debe tener mínimo 3 caracteres");
@@ -34,11 +42,20 @@ $passwordHash = password_hash($password, PASSWORD_DEFAULT);
 $sql = "INSERT INTO usuarios(nombre,correo,fecha_nacimiento,telefono,direccion,password)
         VALUES('$nombre','$correo','$fecha_nacimiento','$telefono','$direccion','$passwordHash')";
 
-if(mysqli_query($conn,$sql)){
-    echo "Usuario registrado correctamente";
-    echo "<br><a href='login.php'>Iniciar sesión</a>";
+if(mysqli_query($conn, $sql)){
+
+    $_SESSION['mensaje'] = "Usuario registrado correctamente";
+
+    header("Location: register.php");
+    exit();
+
 }else{
-    echo "Error al registrar";
+
+    $_SESSION['error'] = "Error al registrar: " . mysqli_error($conn);
+
+    header("Location: register.php");
+    exit();
+
 }
 
 ?>

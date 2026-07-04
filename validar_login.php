@@ -17,7 +17,7 @@ if(mysqli_num_rows($resultado) == 1){
     if(password_verify($password, $usuario['password'])){
 
         $_SESSION['id'] = $usuario['id'];
-        $_SESSION['nombre'] = $usuario['nombre'];  
+        $_SESSION['nombre'] = $usuario['nombre'];
         $_SESSION['correo'] = $usuario['correo'];
         $_SESSION['telefono'] = $usuario['telefono'];
         $_SESSION['fecha_nacimiento'] = $usuario['fecha_nacimiento'];
@@ -27,11 +27,21 @@ if(mysqli_num_rows($resultado) == 1){
         exit();
 
     }else{
-        echo "Contraseña incorrecta";
+
+        $_SESSION['error'] = "Contraseña incorrecta";
+
+        header("Location: login.php");
+        exit();
+
     }
 
 }else{
-    echo "Usuario no encontrado";
+
+    $_SESSION['error'] = "Usuario no encontrado";
+
+    header("Location: login.php");
+    exit();
+
 }
 
 ?>
